@@ -47,6 +47,32 @@ KNOWN_SLUGS = ["ao_truoc", "ao_sau", "quan_truoc", "quan_sau",
 CODEX_ERR = re.compile(
     r"token refresh failed|access token expired|http 401|\bunauthor|requires newer codex"
     r"|codex.*(login|auth|expired|401|token)", re.I)
+# auth.json vẫn còn khi token hết hạn -> nhớ phiên bản (mtime) auth.json đã lỗi;
+# OK lại khi auth.json được ghi mới (login lại / refresh thành công).
+_codex_bad_auth = None
+_codex_err_seen = {}   # rid -> (số dòng lỗi auth đã thấy, mtime auth.json lúc đó); chỉ lỗi MỚI mới latch
+
+def _auth_mtime():
+    return CODEX_AUTH.stat().st_mtime if CODEX_AUTH.is_file() else None
+
+def _codex_ok():
+    m = _auth_mtime()
+    return m is not None and m != _codex_bad_auth
+
+def _note_codex_err(rid, logf, logtxt):
+    global _codex_bad_auth
+    n = len(CODEX_ERR.findall(logtxt))
+    m = _auth_mtime()
+    prev = _codex_err_seen.get(rid)
+    _codex_err_seen[rid] = (n, m)
+    if m is None or n == 0:
+        return
+    if prev is None:   # lần đầu thấy run này (vd. sau restart): chỉ tính nếu log ghi sau auth.json
+        new_err = logf.stat().st_mtime > m
+    else:              # auth.json đổi giữa 2 lần poll -> lỗi mới có thể thuộc token cũ, bỏ qua
+        new_err = n > prev[0] and prev[1] == m
+    if new_err:
+        _codex_bad_auth = m
 
 def _parse_piece(stem):
     """final_<slug> hoặc final_<person>_<slug> -> (person, slug); None nếu không phải mảnh."""
@@ -239,7 +265,9 @@ async def state(request):
     logtxt = logf.read_text(encoding="utf-8", errors="replace") if logf.exists() else ""
     p = _procs.get(rid)
     running = p is not None and p.poll() is None
-    codex_bad = bool(CODEX_ERR.search(logtxt))
+    if logf.exists():
+        _note_codex_err(rid, logf, logtxt)
+    codex_bad = not _codex_ok()
     return web.json_response({
         "log": logtxt, "images": _list_images(rundir),
         "running": running, "codex_bad": codex_bad,
@@ -248,8 +276,8 @@ async def state(request):
 
 
 async def codex_status(request):
-    ok = CODEX_AUTH.is_file()
-    return web.json_response({"ok": ok, "reason": "" if ok else "chưa đăng nhập codex",
+    ok = _codex_ok()
+    return web.json_response({"ok": ok, "reason": "" if ok else "codex chưa đăng nhập / hết hạn",
                              "src_changed": _src_mtime() > request.app["boot_mtime"]})
 
 
@@ -267,7 +295,7 @@ async def codex_login(request):
 
 async def codex_login_log(request):
     txt = CODEX_LOGIN_LOG.read_text(encoding="utf-8", errors="replace") if CODEX_LOGIN_LOG.exists() else ""
-    return web.json_response({"log": txt, "ok": CODEX_AUTH.is_file()})
+    return web.json_response({"log": txt, "ok": _codex_ok()})
 
 
 async def restart(request):
