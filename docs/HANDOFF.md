@@ -75,7 +75,7 @@ Ngày cập nhật gần nhất: 2026-09-18.
 10. **Mảnh THƯA chi tiết → model tô ĐEN + GLOW vùng lớn** (gặp ở `ao_sau` mặt sau tự suy, ít graphic): dù desc "base white", model kịch tính hoá vùng trơn thành void đen có ánh sáng. Sửa: parse màu nền `base <màu>` từ desc (`_base_colour`) và neo `{base}` vào `PANEL_BLEED` ("toàn khung là {base}, vùng trơn giữ {base}, cấm void/glow/vignette"). Verify: `ex6 ex6/pieces_test_0950/new2/out_ao_sau.png` (base trắng đúng).
 
 ## 6. Deploy / test
-- Nén: `cd XU_LY_ANH_DSDS && zip -rqy flat_studio.zip studio -x "studio/__pycache__/*" "studio/data/*" "studio/flat_studio_data/*"`
+- Nén: `cd XU_LY_ANH_DSDS && zip -rqy flat_studio.zip studio -x "studio/__pycache__/*" "studio/data/*" "studio/flat_studio_data/*" "studio/magnet_audit/*"`
   (LƯU Ý: `zip` phải chạy từ thư mục CHA `XU_LY_ANH_DSDS`, không phải trong `studio/`.)
 - Test 1 hàm nhanh (khỏi detect lại): gọi thẳng `run_*_one(client, crop.png, out)` trên crop `person_*.png` có sẵn.
 - Vision ~90–150s/ảnh (độ trễ model ARK, không phá được); gen codex ~30–90s/panel.

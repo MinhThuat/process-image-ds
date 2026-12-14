@@ -26,7 +26,7 @@ def plain_render(module,f,tdir,canvas,roi):
  return im.crop(roi)
 
 selected=set(sys.argv[1:])
-all_results=[r for r in json.loads((OUT/'layer-results.json').read_text()) if r['case'] not in selected] if selected else []
+all_results=[r for r in json.loads((OUT/'layer-results.json').read_text()) if r['case'] not in selected] if selected and (OUT/'layer-results.json').exists() else []
 for info in json.loads((OUT/'inventory.json').read_text()):
  path=ROOT/info['path'];case=path.stem
  if selected and case not in selected:continue
