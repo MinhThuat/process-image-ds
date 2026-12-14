@@ -5,3 +5,11 @@ __pycache__/
 *.log
 logs/
 .env
+# magnet_audit: dữ liệu có tên khách + output — chỉ local
+magnet_audit/inventory.json
+magnet_audit/layer-results.json
+magnet_audit/REPORT.md
+magnet_audit/*/
+magnet_audit/workflow-*.json
+magnet_audit/ltl-save-comparison.json
+*.zip

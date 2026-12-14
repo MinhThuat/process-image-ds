@@ -90,3 +90,25 @@ python tests/repro_curve.py "/path/to/VTY162607A01_back.psd" --out /tmp/magnet-a
 ```
 
 Cần font đi kèm trong cùng thư mục PSD. Kiểm tra hình chữ gốc (IoU ≥ 0.85), thay tên ngắn/dài, dời box, đổi độ cong/màu, template cũ và lưu/nạp template → xuất PNG/JPG. `--integration` cũng kiểm tra layer chữ cố định giữ nguyên pixel và xuất ảnh so sánh.
+
+## Audit độ khớp mẫu magnet (`magnet_audit/`)
+
+Script so render của `magnet.py` với PSD gốc (font, cỡ, vị trí, góc, độ cong, màu/effect). Cần thư mục PSD mẫu
+`../magnet_tooltool/` và file `magnet_audit/inventory.json` — **cả hai chỉ có ở máy dev** (chứa tên khách, không lên git).
+Chạy từ **thư mục cha** của `studio/`:
+
+```bash
+python3 studio/magnet_audit/audit_layers.py [CASE ...]   # CHẠY TRƯỚC: so từng layer text, tạo field JSON -> layer-results.json
+python3 studio/magnet_audit/run_workflows.py             # save/load/render từng case (gọi audit_workflow.py, timeout 200s/case)
+python3 studio/magnet_audit/audit_workflow.py --case X   # chạy 1 case
+python3 studio/magnet_audit/check_ltl_save.py            # so LTL142607A18 trước/sau bản arch
+```
+
+`magnet_before_arch.py` là bản `magnet.py` cũ (trước text cong) để so sánh. Kết quả (ảnh/log/json) ghi vào `magnet_audit/`, đã `.gitignore`.
+
+## Tài liệu (`docs/`)
+
+- `HANDOFF.md`, `HANDOFF-MAC.md` — bàn giao Flat Studio (Windows / macOS).
+- `QUY_TRINH.md` — quy trình ảnh váy mặc thật → layout cắt-may phẳng.
+- `SESSION-EFFECT.md` — ghi chú render effect từ PSD magnet.
+- `INSPECT-PSD.md`, `PSD-CHECKLIST.md` (cùng thư mục `studio/`) — soi PSD và checklist mẫu magnet.
