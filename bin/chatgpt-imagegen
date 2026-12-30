@@ -100,7 +100,8 @@ DEFAULT_STALL_TIMEOUT = 120.0
 DEFAULT_TOTAL_TIMEOUT = 300  # large images occasionally take 2-3 minutes
 OAUTH_TOKEN_URL = "https://auth.openai.com/oauth/token"
 OAUTH_CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann"  # Codex CLI's published client id
-FALLBACK_VERSION = "0.154.0"
+DEFAULT_MODEL = "gpt-6.2-sol"  # dùng chung cho gen + vision (flat_pipeline); OpenAI gỡ model thì đổi ở đây
+FALLBACK_VERSION = "0.180.0"  # model mới bị ẩn với client cũ (0.154.0 -> 400 model_not_found)
 FALLBACK_UA = f"codex_cli_rs/{FALLBACK_VERSION} (Mac OS 26.0.1; arm64) chatgpt-imagegen"
 AUTH_PATH = Path.home() / ".codex" / "auth.json"
 VERSION_PATH = Path.home() / ".codex" / "version.json"
@@ -2113,7 +2114,7 @@ def main() -> int:
              "Forwarded as-is; the backend decides what it accepts.",
     )
     parser.add_argument("--format", default="png", choices=["png", "jpeg", "webp"])
-    parser.add_argument("--model", default=os.environ.get("CHATGPT_IMAGEGEN_MODEL", "gpt-5.6-sol"))
+    parser.add_argument("--model", default=os.environ.get("CHATGPT_IMAGEGEN_MODEL", DEFAULT_MODEL))
     parser.add_argument(
         "-i", "--ref",
         action="append",
